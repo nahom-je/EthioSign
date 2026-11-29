@@ -43,10 +43,14 @@ export default function SignToTextPage() {
 
     try {
       const idx   = selectedGlossIndex !== '' ? parseInt(selectedGlossIndex, 10) : null;
-      const frame = webcam.captureFrame();
+      const frames = recognitionService.isLive
+        ? await webcam.captureClip(10, 70)
+        : null;
+      const frame = frames?.length ? frames[frames.length - 1] : webcam.captureFrame();
 
       const result = await recognitionService.predictSign({
         frameDataUrl:     frame,
+        frames:           frames,
         landmarkSequence: landmarkSequence,
         mockGlossIndex:   idx
       });

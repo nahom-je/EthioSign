@@ -59,15 +59,16 @@ class RecognitionService {
    *
    * @param {Object} opts
    * @param {string|null}   opts.frameDataUrl    - Base-64 JPEG frame (optional)
+   * @param {string[]|null} opts.frames          - Sequence of base-64 JPEG frames (preferred for temporal model)
    * @param {number[]|null} opts.landmarkVector  - Flat 258-value landmark array (preferred)
    * @param {number[][]|null} opts.landmarkSequence - Array of landmark vectors (for sequence model)
    * @param {number|null}   opts.mockGlossIndex  - Force a specific gloss in mock mode (testing only)
    * @returns {Promise<PredictionResult>}
    */
-  async predictSign({ frameDataUrl = null, landmarkVector = null, landmarkSequence = null, mockGlossIndex = null }) {
+  async predictSign({ frameDataUrl = null, frames = null, landmarkVector = null, landmarkSequence = null, mockGlossIndex = null }) {
 
     if (this._provider === 'fastapi') {
-      return this._callFastApi({ frameDataUrl, landmarkVector, landmarkSequence });
+      return this._callFastApi({ frameDataUrl, frames, landmarkVector, landmarkSequence });
     }
 
     // Mock provider — always labeled
@@ -77,12 +78,13 @@ class RecognitionService {
   // -------------------------------------------------------------------------
   // Provider: FastAPI (Phase 3 - CESLR ResNet18-BiLSTM-CTC)
   // -------------------------------------------------------------------------
-  async _callFastApi({ frameDataUrl, landmarkVector, landmarkSequence }) {
+  async _callFastApi({ frameDataUrl, frames, landmarkVector, landmarkSequence }) {
     try {
       const payload = {
         frame: frameDataUrl ?? null,
+        frames: frames && frames.length > 0 ? frames : null,
         landmarks: landmarkSequence ?? (landmarkVector ? [landmarkVector] : null),
-        mode: landmarkSequence ? 'sequence' : landmarkVector ? 'landmarks' : 'frame'
+        mode: frames?.length ? 'sequence' : landmarkSequence ? 'sequence' : landmarkVector ? 'landmarks' : 'frame'
       };
 
       const res = await fetch(`${AI_SERVICE_URL}/api/ai/predict`, {

@@ -107,6 +107,19 @@ export function useWebcam(selectedDeviceId = '') {
     return canvas.toDataURL('image/jpeg', 0.85);
   }, [isActive]);
 
+  // Capture a short multi-frame clip for temporal sign recognition
+  const captureClip = useCallback(async (count = 10, intervalMs = 70) => {
+    const frames = [];
+    for (let i = 0; i < count; i++) {
+      const f = captureFrame();
+      if (f) frames.push(f);
+      if (i < count - 1) {
+        await new Promise((r) => setTimeout(r, intervalMs));
+      }
+    }
+    return frames;
+  }, [captureFrame]);
+
   return {
     videoRef,
     isActive,
@@ -115,6 +128,7 @@ export function useWebcam(selectedDeviceId = '') {
     startCamera,
     stopCamera,
     captureFrame,
+    captureClip,
     availableDevices,
     refreshDevices
   };
