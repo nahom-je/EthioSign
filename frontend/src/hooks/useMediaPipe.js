@@ -29,6 +29,7 @@ import {
 const ZERO_HAND = Array(63).fill(0);
 const ZERO_POSE = Array(132).fill(0);
 
+export const LOCAL_WASM = '/mediapipe/wasm';
 export const WASM_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 export const HAND_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 export const POSE_MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
@@ -71,7 +72,12 @@ export function useMediaPipe({ videoRef, canvasRef, enabled = false }) {
       setIsLoading(true);
       setError(null);
       try {
-        const vision = await FilesetResolver.forVisionTasks(WASM_CDN);
+        let vision;
+        try {
+          vision = await FilesetResolver.forVisionTasks(LOCAL_WASM);
+        } catch {
+          vision = await FilesetResolver.forVisionTasks(WASM_CDN);
+        }
 
         const [handLandmarker, poseLandmarker] = await Promise.all([
           HandLandmarker.createFromOptions(vision, {
