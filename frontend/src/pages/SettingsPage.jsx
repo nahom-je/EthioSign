@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Settings as SettingsIcon, 
   Camera, 
@@ -8,7 +9,9 @@ import {
   Shield, 
   Trash2, 
   Check, 
-  RefreshCw 
+  RefreshCw,
+  BarChart3,
+  ArrowRight
 } from 'lucide-react';
 import { useSettings } from '../context/SettingsContext';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
@@ -314,6 +317,21 @@ export default function SettingsPage() {
                   }`}
                 />
               </button>
+            </div>
+
+            <div className="flex items-center justify-between p-3.5 rounded-2xl bg-blue-50/50 border border-blue-100">
+              <div>
+                <span className="text-sm font-semibold text-slate-900 block">Recognition Quality &amp; Feedback</span>
+                <span className="text-xs text-slate-500">View aggregate community ratings and export CSV data for dataset evaluation.</span>
+              </div>
+              <Link
+                to="/feedback"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>View Analytics</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
 
             <div className="flex items-center justify-between p-3.5 rounded-2xl bg-rose-50/50 border border-rose-100">

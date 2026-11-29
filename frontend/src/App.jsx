@@ -14,6 +14,7 @@ const AboutPage        = lazy(() => import('./pages/AboutPage'));
 const SettingsPage     = lazy(() => import('./pages/SettingsPage'));
 const LoginPage        = lazy(() => import('./pages/LoginPage'));
 const RegisterPage     = lazy(() => import('./pages/RegisterPage'));
+const FeedbackAdminPage = lazy(() => import('./pages/FeedbackAdminPage'));
 
 function PageLoader() {
   return (
@@ -44,6 +45,7 @@ export default function App() {
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/feedback" element={<FeedbackAdminPage />} />
                   {/* Fallback */}
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
