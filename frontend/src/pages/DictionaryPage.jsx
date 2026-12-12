@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database } from 'lucide-react';
+import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles } from 'lucide-react';
 import { dictionaryService } from '../services/dictionaryService';
 import SignVideoPlayer from '../components/sign/SignVideoPlayer';
+import EthslQuizModal from '../components/sign/EthslQuizModal';
 
 export default function DictionaryPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery]           = useState('');
   const [inspectingSign, setInspectingSign]     = useState(null);
+  const [quizOpen, setQuizOpen]                 = useState(false);
 
   const [categories, setCategories] = useState([]);
   const [signs, setSigns]           = useState([]);
@@ -52,6 +54,15 @@ export default function DictionaryPage() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          {signs.length >= 4 && (
+            <button
+              onClick={() => setQuizOpen(true)}
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Practice Quiz</span>
+            </button>
+          )}
           <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
             {isLoading ? '…' : signs.length} Signs
           </span>
@@ -227,6 +238,11 @@ export default function DictionaryPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Practice Quiz Modal */}
+      {quizOpen && signs.length >= 4 && (
+        <EthslQuizModal signs={signs} onClose={() => setQuizOpen(false)} />
       )}
     </div>
   );
