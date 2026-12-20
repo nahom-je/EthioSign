@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles, Heart, Hand } from 'lucide-react';
+import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles, Heart, Hand, CheckCircle2, Flame } from 'lucide-react';
 import { dictionaryService } from '../services/dictionaryService';
 import SignVideoPlayer from '../components/sign/SignVideoPlayer';
 import EthslQuizModal from '../components/sign/EthslQuizModal';
 import FingerspellingModal from '../components/sign/FingerspellingModal';
 import { useFavorites, getSignKey } from '../hooks/useFavorites';
+import { useLearningProgress } from '../hooks/useLearningProgress';
 
 export default function DictionaryPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -18,6 +19,14 @@ export default function DictionaryPage() {
   const [isLoading, setIsLoading]   = useState(true);
   const [source, setSource]         = useState('local'); // 'api' | 'local'
   const { favoritesCount, isFavorite, toggleFavorite } = useFavorites();
+  const {
+    learnedCount,
+    dailyStreak,
+    bestQuizStreak,
+    isLearned,
+    toggleLearned,
+    recordQuizAnswer,
+  } = useLearningProgress();
 
   // Load categories once on mount
   useEffect(() => {
@@ -151,6 +160,35 @@ export default function DictionaryPage() {
               )}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Learning Progress Strip */}
+      <div className="bg-gradient-to-r from-emerald-50 via-white to-blue-50 rounded-2xl border border-emerald-200/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+          <div>
+            <div className="text-xs font-bold text-slate-900">
+              Learning Progress: {learnedCount} signs practiced
+            </div>
+            <div className="w-48 sm:w-64 h-2 bg-slate-200 rounded-full overflow-hidden mt-1.5">
+              <div
+                className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+                style={{ width: `${Math.min(100, Math.round((learnedCount / Math.max(signs.length || 62, 1)) * 100))}%` }}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 text-xs font-semibold">
+          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800">
+            <Flame className="w-3.5 h-3.5 text-amber-600" />
+            {dailyStreak}d Streak
+          </span>
+          <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-100 text-blue-800">
+            Best Quiz: {bestQuizStreak}
+          </span>
         </div>
       </div>
 
@@ -290,6 +328,18 @@ export default function DictionaryPage() {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
+                  onClick={() => toggleLearned(inspectingSign)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                    isLearned(inspectingSign)
+                      ? 'bg-emerald-100 text-emerald-700'
+                      : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{isLearned(inspectingSign) ? 'Practiced' : 'Mark Practiced'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => toggleFavorite(inspectingSign)}
                   className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
                     isFavorite(inspectingSign)
@@ -318,7 +368,11 @@ export default function DictionaryPage() {
 
       {/* Practice Quiz Modal */}
       {quizOpen && displayedSigns.length >= 4 && (
-        <EthslQuizModal signs={displayedSigns} onClose={() => setQuizOpen(false)} />
+        <EthslQuizModal
+          signs={displayedSigns}
+          onClose={() => setQuizOpen(false)}
+          onAnswerRecorded={recordQuizAnswer}
+        />
       )}
 
       {/* Fingerspelling Reference Modal */}

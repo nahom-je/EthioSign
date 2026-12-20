@@ -18,7 +18,7 @@ function buildQuestion(signs, previousId = null) {
   return { target, options };
 }
 
-export default function EthslQuizModal({ signs, onClose }) {
+export default function EthslQuizModal({ signs, onClose, onAnswerRecorded }) {
   const [question, setQuestion] = useState(() => buildQuestion(signs));
   const [selectedKey, setSelectedKey] = useState(null);
   const [score, setScore] = useState(0);
@@ -35,11 +35,16 @@ export default function EthslQuizModal({ signs, onClose }) {
     const key = option._id || option.id || option.gloss;
     setSelectedKey(key);
     setAttempts((a) => a + 1);
-    if (key === targetKey) {
+    const correct = key === targetKey;
+    const nextStreak = correct ? streak + 1 : 0;
+    if (correct) {
       setScore((s) => s + 1);
-      setStreak((st) => st + 1);
+      setStreak(nextStreak);
     } else {
       setStreak(0);
+    }
+    if (onAnswerRecorded) {
+      onAnswerRecorded(question.target, correct, nextStreak);
     }
   };
 
