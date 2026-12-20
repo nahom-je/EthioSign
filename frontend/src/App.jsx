@@ -15,6 +15,7 @@ const SettingsPage     = lazy(() => import('./pages/SettingsPage'));
 const LoginPage        = lazy(() => import('./pages/LoginPage'));
 const RegisterPage     = lazy(() => import('./pages/RegisterPage'));
 const FeedbackAdminPage = lazy(() => import('./pages/FeedbackAdminPage'));
+const QuickPhrasesPage  = lazy(() => import('./pages/QuickPhrasesPage'));
 
 function PageLoader() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
                   <Route path="/sign-to-text" element={<SignToTextPage />} />
                   <Route path="/speech-to-sign" element={<SpeechToSignPage />} />
                   <Route path="/dictionary" element={<DictionaryPage />} />
+                  <Route path="/quick-phrases" element={<QuickPhrasesPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                   <Route path="/login" element={<LoginPage />} />

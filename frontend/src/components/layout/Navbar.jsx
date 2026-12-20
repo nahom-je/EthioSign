@@ -12,7 +12,8 @@ import {
   ArrowRightLeft,
   LogIn,
   LogOut,
-  User
+  User,
+  Zap
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -25,6 +26,7 @@ export default function Navbar() {
     { to: '/sign-to-text', label: 'Sign → Text', amharic: 'ምልክት ወደ ጽሑፍ', icon: Video },
     { to: '/speech-to-sign', label: 'Speech → Sign', amharic: 'ንግግር ወደ ምልክት', icon: Mic },
     { to: '/dictionary', label: 'EthSL Dictionary', amharic: 'የምልክት መዝገበ-ቃላት', icon: BookOpen },
+    { to: '/quick-phrases', label: 'Quick Cards', amharic: 'ፈጣን ካርዶች', icon: Zap },
     { to: '/about', label: 'About', amharic: 'ስለ ፕሮጀክቱ', icon: Info },
     { to: '/settings', label: 'Settings', amharic: 'ቅንብሮች', icon: SettingsIcon },
   ];
