@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles, Heart } from 'lucide-react';
+import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles, Heart, Hand } from 'lucide-react';
 import { dictionaryService } from '../services/dictionaryService';
 import SignVideoPlayer from '../components/sign/SignVideoPlayer';
 import EthslQuizModal from '../components/sign/EthslQuizModal';
+import FingerspellingModal from '../components/sign/FingerspellingModal';
 import { useFavorites, getSignKey } from '../hooks/useFavorites';
 
 export default function DictionaryPage() {
@@ -10,6 +11,7 @@ export default function DictionaryPage() {
   const [searchQuery, setSearchQuery]           = useState('');
   const [inspectingSign, setInspectingSign]     = useState(null);
   const [quizOpen, setQuizOpen]                 = useState(false);
+  const [fingerspellOpen, setFingerspellOpen]   = useState(false);
 
   const [categories, setCategories] = useState([]);
   const [signs, setSigns]           = useState([]);
@@ -63,6 +65,13 @@ export default function DictionaryPage() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setFingerspellOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 transition-colors"
+          >
+            <Hand className="w-3.5 h-3.5" />
+            <span>Fingerspelling</span>
+          </button>
           {displayedSigns.length >= 4 && (
             <button
               onClick={() => setQuizOpen(true)}
@@ -310,6 +319,11 @@ export default function DictionaryPage() {
       {/* Practice Quiz Modal */}
       {quizOpen && displayedSigns.length >= 4 && (
         <EthslQuizModal signs={displayedSigns} onClose={() => setQuizOpen(false)} />
+      )}
+
+      {/* Fingerspelling Reference Modal */}
+      {fingerspellOpen && (
+        <FingerspellingModal onClose={() => setFingerspellOpen(false)} />
       )}
     </div>
   );
