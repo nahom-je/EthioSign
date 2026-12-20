@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import {
   Video, Mic, ArrowRightLeft, MessageSquare, Trash2,
-  Sparkles, ShieldCheck, Cpu, AlertCircle, ChevronRight
+  Sparkles, ShieldCheck, Cpu, AlertCircle, ChevronRight,
+  Copy, Check, Download
 } from 'lucide-react';
 import WebcamCapture from '../components/sign/WebcamCapture';
 import TranslationCard from '../components/sign/TranslationCard';
@@ -19,6 +20,7 @@ export default function DashboardPage() {
   const [currentPrediction, setPrediction]  = useState(null);
   const [isProcessing, setIsProcessing]     = useState(false);
   const [serviceAlert, setServiceAlert]     = useState(null);
+  const [copiedTranscript, setCopiedTranscript] = useState(false);
   const [conversationHistory, setHistory]   = useState([
     {
       id: 'demo-1', sender: 'hearing',
@@ -253,13 +255,59 @@ export default function DashboardPage() {
               </span>
             </div>
             {conversationHistory.length > 0 && (
-              <button
-                onClick={() => setHistory([])}
-                className="text-xs text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                Clear
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const lines = conversationHistory.map((m) =>
+                      m.sender === 'deaf'
+                        ? `[${m.timestamp}] Deaf Signer: ${m.amharic} (${m.english})`
+                        : `[${m.timestamp}] Hearing Responder: ${m.text}${m.english ? ` (${m.english})` : ''}`
+                    );
+                    try {
+                      await navigator.clipboard.writeText(lines.join('\n'));
+                      setCopiedTranscript(true);
+                      setTimeout(() => setCopiedTranscript(false), 1800);
+                    } catch {
+                      // ignore clipboard errors
+                    }
+                  }}
+                  className="text-xs text-slate-600 hover:text-blue-600 flex items-center gap-1 transition-colors"
+                  title="Copy transcript"
+                >
+                  {copiedTranscript ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedTranscript ? 'Copied' : 'Copy'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const lines = conversationHistory.map((m) =>
+                      m.sender === 'deaf'
+                        ? `[${m.timestamp}] Deaf Signer: ${m.amharic} (${m.english})`
+                        : `[${m.timestamp}] Hearing Responder: ${m.text}${m.english ? ` (${m.english})` : ''}`
+                    );
+                    const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `ethiosign-transcript-${new Date().toISOString().slice(0, 10)}.txt`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="text-xs text-slate-600 hover:text-blue-600 flex items-center gap-1 transition-colors"
+                  title="Download transcript (.txt)"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export</span>
+                </button>
+                <button
+                  onClick={() => setHistory([])}
+                  className="text-xs text-slate-400 hover:text-rose-600 flex items-center gap-1 transition-colors"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  Clear
+                </button>
+              </div>
             )}
           </div>
 
