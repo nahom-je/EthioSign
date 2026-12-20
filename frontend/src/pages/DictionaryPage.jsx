@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Search, BookOpen, Play, ShieldCheck, ChevronRight, X, Loader2, Database, Sparkles, Heart } from 'lucide-react';
 import { dictionaryService } from '../services/dictionaryService';
 import SignVideoPlayer from '../components/sign/SignVideoPlayer';
 import EthslQuizModal from '../components/sign/EthslQuizModal';
+import { useFavorites, getSignKey } from '../hooks/useFavorites';
 
 export default function DictionaryPage() {
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -14,6 +15,7 @@ export default function DictionaryPage() {
   const [signs, setSigns]           = useState([]);
   const [isLoading, setIsLoading]   = useState(true);
   const [source, setSource]         = useState('local'); // 'api' | 'local'
+  const { favoritesCount, isFavorite, toggleFavorite } = useFavorites();
 
   // Load categories once on mount
   useEffect(() => {
@@ -24,13 +26,20 @@ export default function DictionaryPage() {
   const loadSigns = useCallback(async () => {
     setIsLoading(true);
     const result = await dictionaryService.getSigns({
-      category: selectedCategory,
+      category: selectedCategory === 'saved' ? 'all' : selectedCategory,
       query: searchQuery
     });
     setSigns(result);
     setSource(dictionaryService._backendOk ? 'api' : 'local');
     setIsLoading(false);
   }, [selectedCategory, searchQuery]);
+
+  const displayedSigns = useMemo(() => {
+    if (selectedCategory === 'saved') {
+      return signs.filter((s) => isFavorite(s));
+    }
+    return signs;
+  }, [signs, selectedCategory, isFavorite]);
 
   useEffect(() => {
     loadSigns();
@@ -54,7 +63,7 @@ export default function DictionaryPage() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          {signs.length >= 4 && (
+          {displayedSigns.length >= 4 && (
             <button
               onClick={() => setQuizOpen(true)}
               className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors"
@@ -64,7 +73,7 @@ export default function DictionaryPage() {
             </button>
           )}
           <span className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200">
-            {isLoading ? '…' : signs.length} Signs
+            {isLoading ? '…' : displayedSigns.length} Signs
           </span>
           {/* Source badge */}
           <span className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border ${
@@ -101,6 +110,20 @@ export default function DictionaryPage() {
 
         {/* Category pills */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+          <button
+            onClick={() => setSelectedCategory('saved')}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
+              selectedCategory === 'saved'
+                ? 'bg-rose-600 text-white shadow-md shadow-rose-500/20'
+                : 'bg-rose-50 hover:bg-rose-100 text-rose-700'
+            }`}
+          >
+            <Heart className={`w-3.5 h-3.5 ${selectedCategory === 'saved' ? 'fill-white' : 'fill-rose-500 text-rose-500'}`} />
+            <span>Saved</span>
+            <span className={`text-[10px] rounded-full px-1.5 py-0.5 font-bold ${
+              selectedCategory === 'saved' ? 'bg-white/20' : 'bg-rose-200/70 text-rose-700'
+            }`}>{favoritesCount}</span>
+          </button>
           {categories.map((cat) => (
             <button
               key={cat.id}
@@ -130,28 +153,42 @@ export default function DictionaryPage() {
       )}
 
       {/* Empty state */}
-      {!isLoading && signs.length === 0 && (
+      {!isLoading && displayedSigns.length === 0 && (
         <div className="bg-white rounded-3xl border border-slate-200 p-12 text-center space-y-3">
-          <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-base font-bold text-slate-800">No Signs Found</h3>
-          <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            No EthSL vocabulary matches "{searchQuery}". All vocabulary in EthioSign is authentic and verified by the Ethiopian Deaf community.
-          </p>
+          {selectedCategory === 'saved' ? (
+            <>
+              <Heart className="w-12 h-12 text-rose-300 mx-auto" />
+              <h3 className="text-base font-bold text-slate-800">No Saved Signs Yet</h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                Tap the heart icon on any sign card to bookmark it for quick practice and everyday access.
+              </p>
+            </>
+          ) : (
+            <>
+              <BookOpen className="w-12 h-12 text-slate-300 mx-auto" />
+              <h3 className="text-base font-bold text-slate-800">No Signs Found</h3>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                No EthSL vocabulary matches "{searchQuery}". All vocabulary in EthioSign is authentic and verified by the Ethiopian Deaf community.
+              </p>
+            </>
+          )}
           <button
             onClick={() => { setSearchQuery(''); setSelectedCategory('all'); }}
             className="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors"
           >
-            Clear Filters
+            {selectedCategory === 'saved' ? 'Browse All Signs' : 'Clear Filters'}
           </button>
         </div>
       )}
 
       {/* Sign grid */}
-      {!isLoading && signs.length > 0 && (
+      {!isLoading && displayedSigns.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {signs.map((sign) => (
+          {displayedSigns.map((sign) => {
+            const saved = isFavorite(sign);
+            return (
             <div
-              key={sign.id || sign.gloss}
+              key={getSignKey(sign)}
               className="bg-white rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all overflow-hidden flex flex-col group cursor-pointer"
               onClick={() => setInspectingSign(sign)}
             >
@@ -169,6 +206,21 @@ export default function DictionaryPage() {
                   />
                 ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleFavorite(sign);
+                  }}
+                  aria-label={saved ? 'Remove from saved signs' : 'Save sign'}
+                  className={`absolute top-2.5 left-2.5 z-20 p-1.5 rounded-full backdrop-blur-xs transition-all ${
+                    saved
+                      ? 'bg-rose-600 text-white shadow-sm'
+                      : 'bg-black/40 text-white/80 hover:bg-black/60 hover:text-white'
+                  }`}
+                >
+                  <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-white' : ''}`} />
+                </button>
                 <div className={`w-12 h-12 rounded-full backdrop-blur-sm text-white flex items-center justify-center group-hover:scale-110 transition-all z-20 ${sign.videoUrl ? 'bg-blue-600/80 group-hover:bg-blue-600' : 'bg-white/20 group-hover:bg-white/30'}`}>
                   <Play className="w-5 h-5 ml-0.5" />
                 </div>
@@ -208,7 +260,8 @@ export default function DictionaryPage() {
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -225,13 +278,27 @@ export default function DictionaryPage() {
                   • {inspectingSign.gloss}
                 </span>
               </div>
-              <button
-                onClick={() => setInspectingSign(null)}
-                className="p-1.5 rounded-full hover:bg-slate-200 text-slate-500 transition-colors"
-                aria-label="Close"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleFavorite(inspectingSign)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
+                    isFavorite(inspectingSign)
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-slate-200/70 text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <Heart className={`w-3.5 h-3.5 ${isFavorite(inspectingSign) ? 'fill-rose-600 text-rose-600' : ''}`} />
+                  <span>{isFavorite(inspectingSign) ? 'Saved' : 'Save'}</span>
+                </button>
+                <button
+                  onClick={() => setInspectingSign(null)}
+                  className="p-1.5 rounded-full hover:bg-slate-200 text-slate-500 transition-colors"
+                  aria-label="Close"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
             </div>
             <div className="p-6">
               <SignVideoPlayer sign={inspectingSign} autoPlay showNotes />
@@ -241,8 +308,8 @@ export default function DictionaryPage() {
       )}
 
       {/* Practice Quiz Modal */}
-      {quizOpen && signs.length >= 4 && (
-        <EthslQuizModal signs={signs} onClose={() => setQuizOpen(false)} />
+      {quizOpen && displayedSigns.length >= 4 && (
+        <EthslQuizModal signs={displayedSigns} onClose={() => setQuizOpen(false)} />
       )}
     </div>
   );
